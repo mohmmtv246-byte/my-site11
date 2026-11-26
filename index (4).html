@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درع السند • أبوي سعيد</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 12px 48px;
+      font-family: Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #3b1108 0%, #170707 48%, #08050b 90%);
+      color: #fff6ec;
+      direction: rtl;
+    }
+    .wrap {
+      max-width: 450px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      color: #ffd15c;
+      font-size: 1.8rem;
+      text-shadow: 0 0 16px rgba(255, 90, 31, 0.75);
+    }
+    .status {
+      margin: 0 0 10px;
+      text-align: center;
+      color: #e4c2a4;
+      font-size: 0.95rem;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(32, 10, 10, 0.92);
+      border: 1px solid rgba(255, 157, 66, 0.45);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .hud strong { color: #ffd15c; }
+    .board {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(180deg, #0d0716 0%, #1d0a0f 100%);
+      border: 1px solid rgba(255, 157, 66, 0.55);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .flame {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff0a8, #ff5a1f 65%, #9b150c 100%);
+      box-shadow: 0 0 14px rgba(255, 90, 31, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: #260702;
+    }
+    .shield {
+      position: absolute;
+      bottom: 20px;
+      left: 140px;
+      width: 112px;
+      height: 24px;
+      border-radius: 12px 12px 24px 24px;
+      background: linear-gradient(90deg, #ff5a1f, #ffd15c, #ff5a1f);
+      border: 2px solid #fff2bd;
+      box-shadow: 0 0 20px rgba(255, 140, 40, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #240803;
+      font-weight: bold;
+      font-size: 0.82rem;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #1e0703;
+      background: linear-gradient(135deg, #ffd15c, #ff5a1f);
+      box-shadow: 0 0 14px rgba(255, 90, 31, 0.5);
+    }
+    button.ghost {
+      background: rgba(42, 14, 11, 0.9);
+      color: #ffd15c;
+      border: 1px solid rgba(255, 157, 66, 0.55);
+      box-shadow: none;
+    }
+    .card {
+      display: none;
+      background: rgba(28, 10, 11, 0.96);
+      border: 1px solid rgba(255, 209, 92, 0.5);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .card.show { display: block; }
+    .card h2 {
+      margin: 0 0 10px;
+      color: #ffd15c;
+      font-size: 1.9rem;
+    }
+    .card p {
+      margin: 0 0 10px;
+      line-height: 1.8;
+      font-size: 1.04rem;
+    }
+    .seal {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 157, 66, 0.25);
+    }
+    .seal.show { display: block; }
+    .seal h3 {
+      margin: 0 0 6px;
+      color: #ffd15c;
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>درع السند • أبوي سعيد</h1>
+    <p class="status" id="status">اضغط «ابدأ» وحرّك الدرع لصدّ 5 موجات.</p>
+
+    <div class="hud">
+      <div>الموجة: <strong id="hudWave">0 / 5</strong></div>
+      <div>مصدود: <strong id="hudHits">0 / 6</strong></div>
+      <div>الدرع: <strong id="hudHp">100%</strong></div>
+    </div>
+
+    <div class="board" id="board">
+      <div class="shield" id="shield">درع سعيد</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btnStart">ابدأ</button>
+      <button type="button" class="ghost" id="btnLeft">← يسار</button>
+      <button type="button" class="ghost" id="btnRight">يمين →</button>
+    </div>
+
+    <section class="card" id="card">
+      <h2>أبوي سعيد</h2>
+      <p>يا سندي وظهرِي وعزوتي في كل وقت، أنت أكثر إنسان وقف معي في حياتي.</p>
+      <p>ما أذكر يوم احتجتك فيه إلا ولقيتك أول من يمد لي يده ويسندني بدون ما أتكلم.</p>
+      <p>اسمك سعيد، ووجودك بحياتي هو أكبر سعادة وأمان، وكل وقفة لك معي هي درع يحميني.</p>
+      <p>عسى ربي يطوّل بعمرك على الصحة والعافية، ويجعل السعادة ما تفارق قلبك أبد.</p>
+
+      <div class="controls" id="cardBtns">
+        <button type="button" id="btnPray">دعوة من القلب</button>
+        <button type="button" class="ghost" id="btnPride">كلمة فخر ووفاء</button>
+        <button type="button" class="ghost" id="btnAgain">إعادة اللعب</button>
+      </div>
+
+      <div class="seal" id="seal">
+        <h3 id="sealTitle"></h3>
+        <p id="sealBody"></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var board = document.getElementById("board");
+    var shield = document.getElementById("shield");
+    var statusEl = document.getElementById("status");
+    var hudWave = document.getElementById("hudWave");
+    var hudHits = document.getElementById("hudHits");
+    var hudHp = document.getElementById("hudHp");
+    var card = document.getElementById("card");
+    var cardBtns = document.getElementById("cardBtns");
+    var seal = document.getElementById("seal");
+    var sealTitle = document.getElementById("sealTitle");
+    var sealBody = document.getElementById("sealBody");
+
+    var MAX_WAVES = 5;
+    var NEED_HITS = 6;
+    var SHIELD_W = 112;
+
+    var running = false;
+    var wave = 0;
+    var hits = 0;
+    var hp = 100;
+    var sx = 140;
+    var flames = [];
+    var tickCount = 0;
+
+    function refreshHud() {
+      hudWave.textContent = wave + " / " + MAX_WAVES;
+      hudHits.textContent = hits + " / " + NEED_HITS;
+      hudHp.textContent = Math.max(15, hp) + "%";
+    }
+
+    function placeShield(newX) {
+      var maxX = Math.max(0, board.clientWidth - SHIELD_W);
+      if (newX < 0) newX = 0;
+      if (newX > maxX) newX = maxX;
+      sx = newX;
+      shield.style.left = sx + "px";
+    }
+
+    function clearFlames() {
+      for (var i = 0; i < flames.length; i++) {
+        if (flames[i].el && flames[i].el.parentNode) {
+          flames[i].el.parentNode.removeChild(flames[i].el);
+        }
+      }
+      flames = [];
+    }
+
+    function addFlame() {
+      var el = document.createElement("div");
+      el.className = "flame";
+      el.textContent = "نار";
+      var maxLeft = Math.max(10, board.clientWidth - 44);
+      var fx = Math.floor(Math.random() * maxLeft);
+      var fy = -34;
+      el.style.left = fx + "px";
+      el.style.top = fy + "px";
+      board.appendChild(el);
+      flames.push({
+        el: el,
+        x: fx,
+        y: fy,
+        spd: 10 + wave * 2
+      });
+    }
+
+    function beginGame() {
+      clearFlames();
+      running = true;
+      wave = 0;
+      hits = 0;
+      hp = 100;
+      tickCount = 0;
+      placeShield((board.clientWidth - SHIELD_W) / 2);
+      refreshHud();
+      card.className = "card";
+      seal.className = "seal";
+      cardBtns.style.display = "flex";
+      statusEl.textContent = "الموجة 1: اصدّ 6 شعلات بدرع أبوي سعيد.";
+    }
+
+    function finishGame() {
+      running = false;
+      clearFlames();
+      statusEl.textContent = "اكتملت الموجات الخمس! فخر وامتنان لأبوي سعيد.";
+      card.className = "card show";
+    }
+
+    document.getElementById("btnStart").onclick = beginGame;
+    document.getElementById("btnAgain").onclick = beginGame;
+    document.getElementById("btnLeft").onclick = function () { placeShield(sx - 36); };
+    document.getElementById("btnRight").onclick = function () { placeShield(sx + 36); };
+
+    board.onclick = function (e) {
+      var rect = board.getBoundingClientRect();
+      placeShield((e.clientX - rect.left) - SHIELD_W / 2);
+    };
+
+    window.onkeydown = function (e) {
+      if (e.key === "ArrowLeft") placeShield(sx - 32);
+      if (e.key === "ArrowRight") placeShield(sx + 32);
+    };
+
+    document.getElementById("btnPray").onclick = function () {
+      sealTitle.textContent = "الله يحفظك لي يا أبوي سعيد";
+      sealBody.textContent = "اللهم ألبس أبي سعيد ثوب الصحة والعافية، واسعد قلبه بقدر ما وقف معي وسندني.";
+      cardBtns.style.display = "none";
+      seal.className = "seal show";
+    };
+
+    document.getElementById("btnPride").onclick = function () {
+      sealTitle.textContent = "أنت فخري وسندي يا أبوي سعيد";
+      sealBody.textContent = "مهما كبرت ووصلت، بظل أفتخر إنك أبوي وإنك أكثر إنسان وقف معي وسندني.";
+      cardBtns.style.display = "none";
+      seal.className = "seal show";
+    };
+
+    setInterval(function () {
+      if (!running) return;
+      tickCount += 1;
+      var spawnEvery = Math.max(4, 9 - wave);
+      if (tickCount >= spawnEvery) {
+        tickCount = 0;
+        addFlame();
+      }
+
+      var shieldTop = board.clientHeight - 20 - 24;
+      var shieldBot = board.clientHeight - 20;
+
+      for (var i = flames.length - 1; i >= 0; i--) {
+        var f = flames[i];
+        f.y += f.spd;
+        f.el.style.top = f.y + "px";
+
+        var hitX = (f.x + 34) >= sx && f.x <= (sx + SHIELD_W);
+        var hitY = (f.y + 34) >= shieldTop && f.y <= shieldBot;
+
+        if (hitX && hitY) {
+          if (f.el.parentNode) f.el.parentNode.removeChild(f.el);
+          flames.splice(i, 1);
+          hits += 1;
+
+          if (hits >= NEED_HITS) {
+            hits = 0;
+            wave += 1;
+            if (wave >= MAX_WAVES) {
+              refreshHud();
+              finishGame();
+              return;
+            }
+            statusEl.textContent = "الموجة " + (wave + 1) + ": واصل الصدّ مع درع أبوي سعيد.";
+          }
+          refreshHud();
+          continue;
+        }
+
+        if (f.y > board.clientHeight + 10) {
+          if (f.el.parentNode) f.el.parentNode.removeChild(f.el);
+          flames.splice(i, 1);
+          hp = Math.max(15, hp - 5);
+          refreshHud();
+        }
+      }
+    }, 100);
+
+    placeShield((board.clientWidth - SHIELD_W) / 2);
+    refreshHud();
+  </script>
+</body>
+</html>
